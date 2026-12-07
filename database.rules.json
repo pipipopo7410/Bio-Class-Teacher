@@ -1,0 +1,153 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "teachers": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "classes": {
+      "$uid": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && root.child('teachers').child(auth.uid).val() === true && auth.uid === $uid",
+        "$classId": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && root.child('teachers').child(auth.uid).val() === true && auth.uid === $uid && !data.exists() && newData.exists() && newData.child('lifecycle/status').val() === 'open'",
+          ".validate": "newData.hasChildren(['settings','lifecycle']) && (data.exists() || (newData.parent().parent().parent().child('classCodes').child(newData.child('settings/code').val()).child('ownerUid').val() === $uid && newData.parent().parent().parent().child('classCodes').child(newData.child('settings/code').val()).child('classId').val() === $classId && newData.parent().parent().parent().child('classCodes').child(newData.child('settings/code').val()).child('createdAt').val() === newData.child('settings/createdAt').val() && newData.parent().parent().parent().child('classCodes').child(newData.child('settings/code').val()).child('durationMin').val() === newData.child('settings/durationMin').val()))",
+          "settings": {
+            ".validate": "newData.hasChildren(['className','unit','activity','seatStart','seatEnd','rosterMask','durationMin','createdAt','code','schemaVersion']) && newData.child('seatStart').val() <= newData.child('seatEnd').val()",
+            "className": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+            },
+            "activity": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+            },
+            "unit": {
+              ".validate": "newData.val() === 'nervous' || newData.val() === 'glucose' || newData.val() === 'ammonia'"
+            },
+            "seatStart": {
+              ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 50"
+            },
+            "seatEnd": {
+              ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 50"
+            },
+            "rosterMask": {
+              ".validate": "newData.isString() && newData.val().matches(/^[01]{50}$/) && newData.val().contains('1')"
+            },
+            "durationMin": {
+              ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 15 && newData.val() <= 180"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() : (newData.val() <= now && newData.val() >= now - 60000))"
+            },
+            "code": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}$/)"
+            },
+            "schemaVersion": {
+              ".validate": "newData.val() === 1"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "lifecycle": {
+            ".write": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && root.child('teachers').child(auth.uid).val() === true && auth.uid === $uid && data.child('status').val() === 'open' && newData.child('status').val() === 'closed' && newData.hasChildren(['status','closedAt'])",
+            ".validate": "newData.hasChildren(['status']) && ((newData.child('status').val() === 'open' && !newData.child('closedAt').exists()) || (newData.child('status').val() === 'closed' && newData.child('closedAt').isNumber()))",
+            "status": {
+              ".validate": "newData.val() === 'open' || newData.val() === 'closed'"
+            },
+            "closedAt": {
+              ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() : (newData.val() <= now && newData.val() >= now - 60000))"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "$other": {
+            ".validate": false
+          },
+          "eligibleSeats": {
+            ".validate": "newData.hasChildren()",
+            "$seat": {
+              ".validate": "$seat.matches(/^s([1-9]|[1-4][0-9]|50)$/) && newData.val() === true"
+            }
+          }
+        }
+      }
+    },
+    "classCodes": {
+      "$code": {
+        ".write": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && root.child('teachers').child(auth.uid).val() === true && $code.matches(/^[0-9]{4}$/) && newData.exists() && newData.child('ownerUid').val() === auth.uid && (!data.exists() || data.child('createdAt').val() + data.child('durationMin').val() * 60000 <= now)",
+        ".validate": "newData.hasChildren(['ownerUid','classId','createdAt','durationMin']) && !root.child('classes').child(newData.child('ownerUid').val()).child(newData.child('classId').val()).exists() && newData.parent().parent().child('classes').child(newData.child('ownerUid').val()).child(newData.child('classId').val()).child('settings/code').val() === $code && newData.parent().parent().child('classes').child(newData.child('ownerUid').val()).child(newData.child('classId').val()).child('settings/createdAt').val() === newData.child('createdAt').val() && newData.parent().parent().child('classes').child(newData.child('ownerUid').val()).child(newData.child('classId').val()).child('settings/durationMin').val() === newData.child('durationMin').val() && newData.parent().parent().child('classes').child(newData.child('ownerUid').val()).child(newData.child('classId').val()).child('lifecycle/status').val() === 'open'",
+        "ownerUid": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "classId": {
+          ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{32}$/)"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000"
+        },
+        "durationMin": {
+          ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 15 && newData.val() <= 180"
+        },
+        "$other": {
+          ".validate": false
+        },
+        ".read": "auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && $code.matches(/^[0-9]{4}$/) && data.exists() && data.child('createdAt').val() + data.child('durationMin').val() * 60000 > now && root.child('classes').child(data.child('ownerUid').val()).child(data.child('classId').val()).child('lifecycle/status').val() === 'open' && root.child('classes').child(data.child('ownerUid').val()).child(data.child('classId').val()).child('eligibleSeats').exists() && root.child('classes').child(data.child('ownerUid').val()).child(data.child('classId').val()).child('settings/code').val() === $code && root.child('classes').child(data.child('ownerUid').val()).child(data.child('classId').val()).child('settings/createdAt').val() === data.child('createdAt').val()"
+      }
+    },
+    "groups": {
+      "$owner": {
+        "$classId": {
+          ".read": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && root.child('teachers').child(auth.uid).val() === true && auth.uid === $owner",
+          "$groupId": {
+            ".read": "auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('registrations').child($owner).child($classId).child(auth.uid).val() === $groupId",
+            ".write": "auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && !data.exists() && newData.exists() && $groupId.matches(/^[a-f0-9]{32}$/) && !root.child('registrations').child($owner).child($classId).child(auth.uid).exists() && root.child('classes').child($owner).child($classId).child('lifecycle/status').val() === 'open' && root.child('classes').child($owner).child($classId).child('settings/createdAt').val() + root.child('classes').child($owner).child($classId).child('settings/durationMin').val() * 60000 > now && root.child('classes').child($owner).child($classId).child('eligibleSeats').exists() && newData.child('joinCode').isString() && newData.child('joinCode').val() === root.child('classes').child($owner).child($classId).child('settings/code').val() && root.child('classCodes').child(newData.child('joinCode').val()).child('ownerUid').val() === $owner && root.child('classCodes').child(newData.child('joinCode').val()).child('classId').val() === $classId && root.child('classCodes').child(newData.child('joinCode').val()).child('createdAt').val() === root.child('classes').child($owner).child($classId).child('settings/createdAt').val() && newData.child('primaryUid').val() === auth.uid && newData.parent().parent().parent().parent().child('registrations').child($owner).child($classId).child(auth.uid).val() === $groupId",
+            ".validate": "newData.hasChildren(['primaryUid','joinCode','createdAt','roster'])",
+            "primaryUid": {
+              ".validate": "newData.isString() && (data.exists() ? newData.val() === data.val() : newData.val() === auth.uid)"
+            },
+            "joinCode": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}$/) && (!data.exists() || newData.val() === data.val())"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() : (newData.val() <= now && newData.val() >= now - 60000))"
+            },
+            "roster": {
+              ".write": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && root.child('teachers').child(auth.uid).val() === true && auth.uid === $owner && data.exists() && newData.exists()",
+              ".validate": "newData.hasChildren(['seat1','seat2']) && newData.child('seat1').val() !== newData.child('seat2').val()",
+              "seat1": {
+                ".validate": "newData.isString() && newData.val().matches(/^([1-9]|[1-4][0-9]|50)$/) && root.child('classes').child($owner).child($classId).child('eligibleSeats').child('s' + newData.val()).val() === true"
+              },
+              "seat2": {
+                ".validate": "newData.val() === '0' || (newData.isString() && newData.val().matches(/^([1-9]|[1-4][0-9]|50)$/) && root.child('classes').child($owner).child($classId).child('eligibleSeats').child('s' + newData.val()).val() === true)"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "notice": {
+              ".write": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && root.child('teachers').child(auth.uid).val() === true && auth.uid === $owner && data.parent().exists() && newData.exists()",
+              ".validate": "(newData.val() === 'duplicate' || newData.val() === 'clear') && (auth.token.firebase.sign_in_provider === 'google.com')"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "registrations": {
+      "$owner": {
+        "$classId": {
+          "$studentUid": {
+            ".read": "auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && auth.uid === $studentUid",
+            ".write": "auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && auth.uid === $studentUid && !data.exists() && newData.exists() && root.child('classes').child($owner).child($classId).child('lifecycle/status').val() === 'open' && root.child('classes').child($owner).child($classId).child('settings/createdAt').val() + root.child('classes').child($owner).child($classId).child('settings/durationMin').val() * 60000 > now && root.child('classes').child($owner).child($classId).child('eligibleSeats').exists() && newData.isString() && newData.val().matches(/^[a-f0-9]{32}$/) && !root.child('groups').child($owner).child($classId).child(newData.val()).exists() && newData.parent().parent().parent().parent().child('groups').child($owner).child($classId).child(newData.val()).child('primaryUid').val() === auth.uid",
+            ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{32}$/)"
+          }
+        }
+      }
+    }
+  }
+}
