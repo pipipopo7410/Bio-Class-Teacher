@@ -2,34 +2,71 @@
 <html lang="zh-TW">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10263a"><meta name="robots" content="noindex,nofollow">
-<title>剛剛數位小教室｜教師登入測試</title>
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#10263a"><meta name="robots" content="noindex,nofollow">
+<title>剛剛數位小教室｜教師權限驗證</title>
 <style>
 :root{color-scheme:light;--ink:#142e43;--muted:#53677a;--accent:#146a75;--line:#dce5eb}*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,"Noto Sans TC",sans-serif;background:#edf3f6;color:var(--ink);min-height:100vh}header{background:#10263a;color:#fff;padding:18px max(22px,calc((100vw - 920px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}header strong{font-size:17px}header small{color:#c2d3df;white-space:nowrap}main{max-width:720px;margin:clamp(18px,6vh,72px) auto;padding:0 18px 30px}.card{background:white;border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 36px #173a5110;padding:clamp(22px,5vw,40px)}.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--accent)}h1{font-size:clamp(25px,5vw,34px);margin:8px 0}p{margin:10px 0;color:var(--muted)}.status{display:flex;align-items:center;gap:10px;background:#f0f5f7;padding:12px 14px;border-radius:10px;margin:24px 0;color:var(--ink);font-size:14px}.dot{width:10px;height:10px;border-radius:50%;background:#8494a2;flex-shrink:0}.status[data-kind=ok] .dot{background:#17804f}.status[data-kind=error] .dot{background:#be3d33}button{font:inherit;font-weight:650;border:1px solid var(--line);border-radius:11px;background:white;color:var(--ink);padding:12px 16px;min-height:48px;cursor:pointer}button:focus-visible{outline:3px solid #78c7d0;outline-offset:3px}button:disabled{opacity:.5;cursor:not-allowed}button.primary{background:#146a75;border-color:#146a75;color:white;width:100%}.google{display:inline-grid;place-items:center;background:white;color:#4285f4;border-radius:50%;width:25px;height:25px;margin-right:9px;font-weight:800}.info{background:#f7fafb;border:1px solid var(--line);border-radius:12px;padding:16px;margin:18px 0}.info label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}.uid{font:15px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;user-select:all;background:white;border:1px solid var(--line);border-radius:7px;padding:12px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1}aside{border-left:3px solid #d09c42;background:#fff9ed;padding:10px 14px;margin-top:20px;color:#6c542b;font-size:14px}footer{font-size:12px;color:var(--muted);margin:18px 6px} [hidden]{display:none!important} .error{color:#9c302b;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px} @media(max-width:480px){header{padding:14px 18px}header strong{font-size:14px}header small{font-size:11px}}
+.permission{padding:16px;border:1px solid #dce5eb;border-radius:12px;background:#f7fafb}.permission[data-kind=ok]{border-color:#a6d1bb;background:#f0faf4}.permission[data-kind=denied],.permission[data-kind=error]{border-color:#e5b9b5;background:#fff6f5}.permission strong{font-size:19px}.permission small{color:var(--muted)}.actions button{min-width:110px}.status[data-kind=pending] .dot{background:#b48226}
 </style>
 </head>
 <body>
-<header><strong>剛剛數位小教室</strong><small>教師系統・v0.1</small></header>
-<main><section class="card"><div class="eyebrow">第一階段 / 身分驗證原型</div><h1>教師登入測試</h1><p>使用預計管理課堂的 Google 帳號登入，取得 Firebase 使用者識別碼（UID）。</p>
+<header><strong>剛剛數位小教室</strong><small>教師系統・v0.2</small></header>
+<main><section class="card"><div class="eyebrow">第一階段 / 教師授權驗證</div><h1>教師權限驗證</h1><p>使用 Google 帳號登入，系統將連線至 Firebase 確認你的教師授權。</p>
 <div id="status" class="status" role="status" aria-live="polite"><span class="dot"></span><span id="statusText">正在準備登入服務…</span></div>
 <div id="error" class="error" role="alert" hidden></div>
 <div id="signedOut"><button id="login" class="primary" disabled><span class="google" aria-hidden="true">G</span>使用 Google 登入</button></div>
-<div id="signedIn" hidden><div class="info"><label>登入帳號</label><strong id="account"></strong><label style="margin-top:14px">使用者 UID</label><div class="uid" id="uid" tabindex="0"></div><div class="actions"><button id="copy">複製 UID</button><button id="logout">登出</button></div><p id="copyStatus" role="status"></p></div><aside>身分驗證成功不代表已取得教師管理權限。此版本尚未驗證教師授權，亦未讀寫任何資料庫。</aside></div>
+<div id="signedIn" hidden><div class="info"><label>登入帳號</label><strong id="account"></strong><label style="margin-top:14px">使用者 UID</label><div class="uid" id="uid" tabindex="0"></div><div class="actions"><button id="retry">重新驗證</button><button id="copy">複製 UID</button><button id="logout">登出</button></div><p id="copyStatus" role="status"></p></div><section id="permission" class="permission" hidden aria-live="polite"><strong id="permissionTitle"></strong><p id="permissionDetail"></p><small id="verifiedAt"></small></section><aside id="notice">本版僅讀取目前登入者的教師資格；課堂管理與學生資料功能尚未開放。</aside></div>
 <aside id="originNotice" hidden></aside><noscript><aside>需要啟用 JavaScript 才能使用登入功能。</aside></noscript>
-</section><footer>連線專案：bio-class-collaboration<br>本頁只使用 Firebase Authentication，不啟用 Analytics、不收集學生資料。</footer></main>
+</section><footer>連線專案：bio-class-collaboration<br>本頁使用 Firebase Authentication 及 Realtime Database 唯讀授權查詢。不啟用 Analytics、不收集學生資料。</footer></main>
 <script type="module">
 const $=id=>document.getElementById(id);
 const config={apiKey:"AIzaSyCru0wsGeDZPYm-eF6mEyt4nzH7xMdphtY",authDomain:"bio-class-collaboration.firebaseapp.com",databaseURL:"https://bio-class-collaboration-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"bio-class-collaboration",storageBucket:"bio-class-collaboration.firebasestorage.app",messagingSenderId:"823057328011",appId:"1:823057328011:web:33f693980cb5b0bd75318e"};
 const sdk="https://www.gstatic.com/firebasejs/13.4.0/";
-let auth,api,busy=false,ready=false;
+let auth,api,busy=false,ready=false,generation=0,activeController=null;
 function status(message,kind=""){ $("statusText").textContent=message;$("status").dataset.kind=kind; }
-function error(e){const messages={"auth/popup-blocked":"瀏覽器阻擋了登入視窗，請允許彈出視窗後再試。","auth/popup-closed-by-user":"登入視窗已關閉，可再次嘗試。","auth/unauthorized-domain":"此網域尚未授權，請使用正式 GitHub Pages 網址。","auth/operation-not-allowed":"Firebase 尚未啟用 Google 登入。","auth/network-request-failed":"網路連線失敗，請確認網路並重試。","auth/web-storage-unsupported":"瀏覽器不支援所需的儲存功能，請使用一般模式的 Chrome、Edge 或 Safari。","auth/cancelled-popup-request":"登入要求已取消，請重試。"};$("error").textContent=(messages[e?.code]||"登入服務發生問題，請重新整理後再試。")+(e?.code?"（"+e.code+"）":"");$("error").hidden=false;status("操作未完成","error");}
-function render(user){if(user&&!user.isAnonymous){$("signedIn").hidden=false;$("signedOut").hidden=true;$("account").textContent=user.email||user.displayName||"Google 帳號";$("uid").textContent=user.uid;status("Google 身分驗證成功（教師授權待設定）","ok");}else{$("signedIn").hidden=true;$("signedOut").hidden=false;$("account").textContent="";$("uid").textContent="";$("copyStatus").textContent="";status("登入服務已就緒");}$("login").disabled=!ready||busy;}
-const approvedOrigin=location.protocol==="https:"&&location.hostname==="pipipopo7410.github.io" || ["localhost","127.0.0.1"].includes(location.hostname)&&location.protocol==="http:";
-if(!approvedOrigin){$("originNotice").hidden=false;$("originNotice").textContent="目前是預覽或非預定網域。請先將本頁部署至 pipipopo7410.github.io，再開啟正式 HTTPS 網址進行 Google 登入。";status("預覽模式｜尚未連線");}else{
-try{const [appApi,authApi]=await Promise.all([import(sdk+"firebase-app.js"),import(sdk+"firebase-auth.js")]);api=authApi;auth=api.getAuth(appApi.initializeApp(config));await api.setPersistence(auth,api.browserSessionPersistence);ready=true;api.onAuthStateChanged(auth,user=>{render(user);if(user?.isAnonymous){status("目前為匿名身分，請使用 Google 登入");}},error);}catch(e){error(e);}
+function clearError(){ $("error").hidden=true;$("error").textContent=""; }
+function authError(e){const messages={"auth/popup-blocked":"瀏覽器阻擋了登入視窗，請允許彈出視窗後再試。","auth/popup-closed-by-user":"登入視窗已關閉，可再次嘗試。","auth/unauthorized-domain":"此網域尚未授權，請使用正式 GitHub Pages 網址。","auth/operation-not-allowed":"Firebase 尚未啟用 Google 登入。","auth/network-request-failed":"網路連線失敗，請確認網路並重試。","auth/web-storage-unsupported":"瀏覽器不支援所需的儲存功能，請使用一般模式的 Chrome、Edge 或 Safari。","auth/cancelled-popup-request":"登入要求已取消，請重試。"};$("error").textContent=(messages[e?.code]||"登入服務發生問題，請重新整理後再試。")+(e?.code?"（"+e.code+"）":"");$("error").hidden=false;status("操作未完成","error");}
+function permission(kind,title,detail,verified=false){$("permission").hidden=false;$("permission").dataset.kind=kind;$("permissionTitle").textContent=title;$("permissionDetail").textContent=detail;$("verifiedAt").textContent=verified?"最近查詢："+new Date().toLocaleString("zh-TW"):"";}
+function invalidate(){generation++;if(activeController)activeController.abort();activeController=null;}
+function isGoogle(user){return !!user&&!user.isAnonymous&&user.providerData?.some(p=>p.providerId==="google.com");}
+function buttons(){ $("login").disabled=!ready||busy;$("logout").disabled=busy; }
+async function verify(user){
+  invalidate();const run=generation;
+  const current=()=>run===generation&&auth?.currentUser?.uid===user.uid;
+  if(!isGoogle(user)){permission("denied","不具備教師登入身分","請登出後改用 Google 帳號登入。");status("未授權","error");return;}
+  clearError();$("retry").disabled=true;
+  status("Google 身分驗證成功，正在查詢教師授權…","pending");
+  permission("pending","正在驗證教師資格","正在向 Firebase 讀取目前登入帳號的授權狀態。");
+  const controller=new AbortController();activeController=controller;
+  let timer;
+  try{
+    // 直接向 Firebase 發出唯讀查詢，不使用離線快取或本機白名單。
+    const query=async()=>{
+      const token=await user.getIdToken();
+      if(!current()||controller.signal.aborted)throw new Error("cancelled");
+      const url=new URL(config.databaseURL+"/teachers/"+encodeURIComponent(user.uid)+".json");
+      url.searchParams.set("auth",token);
+      const response=await fetch(url.href,{method:"GET",cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",signal:controller.signal,redirect:"error"});
+      if(!response.ok){const err=new Error("http");err.http=response.status;throw err;}
+      return await response.json();
+    };
+    const result=await Promise.race([query(),new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(new Error("timeout"));},12000);})]);
+    if(!current())return;
+    if(result===true){status("教師授權驗證成功","ok");permission("ok","已取得教師資格","Firebase 白名單已確認。此版驗證完成，課堂管理功能將在下一版加入。",true);}
+    else if(result===null||result===false){status("Google 登入成功，但未授權","error");permission("denied","尚未取得教師資格","此帳號未獲授權，無法進入教師管理功能。請聯絡管理員。",true);}
+    else{status("教師授權資料格式異常","error");permission("error","無法確認教師資格","白名單必須使用布林值 true，不能使用字串或其他資料格式。");}
+  }catch(e){if(!current())return;status("教師授權驗證未完成","error");permission("error","無法確認教師資格",e?.http===401||e?.http===403?"資料庫拒絕讀取，請確認 Firebase 安全規則及登入狀態。":"無法完成雲端查詢，請確認網路後按重新驗證。");}
+  finally{clearTimeout(timer);if(current()){$("retry").disabled=false;activeController=null;}}
 }
-$("login").addEventListener("click",async()=>{if(!ready||busy)return;busy=true;$("login").disabled=true;$("error").hidden=true;status("等待 Google 登入…");try{const provider=new api.GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});const result=await api.signInWithPopup(auth,provider);render(result.user);}catch(e){error(e);}finally{busy=false;$("login").disabled=!ready;}});
-$("logout").addEventListener("click",async()=>{if(busy)return;busy=true;$("logout").disabled=true;$("error").hidden=true;try{await api.signOut(auth);render(null);}catch(e){error(e);}finally{busy=false;$("logout").disabled=false;$("login").disabled=!ready;}});
+function render(user){invalidate();clearError();$("permission").hidden=true;$("verifiedAt").textContent="";$("copyStatus").textContent="";$("retry").disabled=false;
+  if(user&&!user.isAnonymous){$("signedIn").hidden=false;$("signedOut").hidden=true;$("account").textContent=user.email||user.displayName||"Google 帳號";$("uid").textContent=user.uid;void verify(user);}
+  else{$("signedIn").hidden=true;$("signedOut").hidden=false;$("account").textContent="";$("uid").textContent="";status(user?.isAnonymous?"目前為匿名身分，請使用 Google 登入":"登入服務已就緒");}buttons();}
+const approvedOrigin=(location.protocol==="https:"&&location.hostname==="pipipopo7410.github.io")||(["localhost","127.0.0.1"].includes(location.hostname)&&location.protocol==="http:");
+if(!approvedOrigin){$("originNotice").hidden=false;$("originNotice").textContent="目前是預覽或非預定網域。請先將本頁部署至 pipipopo7410.github.io，再開啟正式 HTTPS 網址進行 Google 登入及教師授權驗證。";status("預覽模式｜尚未連線");}
+else{try{const [appApi,authApi]=await Promise.all([import(sdk+"firebase-app.js"),import(sdk+"firebase-auth.js")]);api=authApi;auth=api.getAuth(appApi.initializeApp(config));await api.setPersistence(auth,api.browserSessionPersistence);ready=true;api.onAuthStateChanged(auth,render,e=>{invalidate();$("permission").hidden=true;authError(e);});}catch(e){authError(e);}}
+$("login").addEventListener("click",async()=>{if(!ready||busy)return;busy=true;buttons();clearError();status("等待 Google 登入…");try{const provider=new api.GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});await api.signInWithPopup(auth,provider);}catch(e){authError(e);}finally{busy=false;buttons();}});
+$("logout").addEventListener("click",async()=>{if(busy)return;busy=true;buttons();invalidate();$("permission").hidden=true;clearError();try{await api.signOut(auth);}catch(e){authError(e);permission("error","登出未完成","請重新驗證或再次嘗試登出。");}finally{busy=false;$("retry").disabled=false;buttons();}});
+$("retry").addEventListener("click",()=>{if(!busy&&auth?.currentUser)void verify(auth.currentUser);});
+window.addEventListener("offline",()=>{if(auth?.currentUser&&!auth.currentUser.isAnonymous){invalidate();status("網路已中斷","error");permission("error","目前無法確認教師資格","網路恢復後請重新驗證。");$("retry").disabled=false;}});
 $("copy").addEventListener("click",async()=>{const uid=$("uid").textContent;if(!uid)return;try{await navigator.clipboard.writeText(uid);$("copyStatus").textContent="已複製 UID。";}catch{const range=document.createRange();range.selectNodeContents($("uid"));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);$("copyStatus").textContent="請手動複製已選取的 UID。";}});
 </script></body></html>
