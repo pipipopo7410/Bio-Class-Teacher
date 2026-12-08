@@ -1,25 +1,4 @@
-# 剛剛數位小教室｜教師監控 v0.4
-
-本版為教師監控第一階段的學生加入與座號檢核原型。保留 v0.3 課堂資料及三個正式教材，不包含作答快照、雙機協作或迷思分析。
-
-## 部署
-1. 先備份並在 Firebase Realtime Database 的「規則」發布 database.rules.json。此檔不需要上傳至 GitHub。
-2. 將 index.html、student.html、README.md 上傳至 Bio-Class-Teacher 的 main 根目錄。勿直接上傳 ZIP。
-3. 教師端 https://pipipopo7410.github.io/Bio-Class-Teacher/；學生端 https://pipipopo7410.github.io/Bio-Class-Teacher/student.html 。
-4. 教師建立**新課堂**（舊課堂保持原紀錄，可沿用設定建立新課堂），點「座號檢核」。使用不同裝置或不同瀏覽器使用者設定檔開學生端；測試階段只使用虛構班級及座號。
-
-## 資料模型
-- classes/{teacherUid}/{classId}: 沿用 v0.3，新增 eligibleSeats（鍵 s1...s50，值 true）。新課堂才可供學生加入。
-- classCodes/{code}: 匿名登入者只能查詢仍有效且已建立名冊的單筆代碼；不可列出全部代碼。
-- registrations/{teacherUid}/{classId}/{studentUid}: 同一匿名 UID 在同一課堂只對應一個 groupId。
-- groups/{teacherUid}/{classId}/{groupId}: 主裝置匿名 UID、加入碼、伺服器時間、組員座號及教師通知。小組 ID 與裝置 UID 分開；單人組 seat2 為字串 0。新小組及登記索引採原子多路徑寫入。
-- 教師端只監聽當前選擇的課堂；以已登記的不同有效座號計算人數，跨組重複顯示黃色並列出涉及組別。教師可修改座號（包括單人組）。學生不讀取其他組；教師監控開啟且連線時會同步重複提示，非伺服器端獨立通知服務。
-- 學生採獨立命名 Firebase App 與本機匿名登入持久化，記錄當前課堂位置。重整、重送或同一 UID 重複加入會優先恢復原組。清除網站資料或換瀏覽器可能產生新 UID；此時由教師處理重複登記。返回不刪除原組。舊課堂代碼不自動遷移，需重新建立。
-- 四位代碼只能用於登記，不是安全密碼；尚未實作防大量猜碼或大量假登記的伺服器端節流。正式使用前須驗證 App Check／防濫用、資料保留與刪除、校方規範及 iPad 相容性。不要使用真實學生資料進行原型測試。
-
-## 測試
-- Chromium 本機互動：50 號、排除、建立課堂、座號矩陣、重複標示、教師修正及拒絕排除座號、學生同組重複／無效代碼／無效座號拒絕、雙人及單人登記。
-- 模擬 Firebase 回應：學生原子寫入流程、遺失回應後取回原組、重複加入不建立新組、已結束代碼拒絕、學生接收教師通知；教師監聽、重複通知、修正及解除通知、登出收合。
-- JS 語法、JSON 格式及 ZIP 完整性檢查。
-- 尚未執行 Firebase Emulator 或正式專案規則驗證、真實跨裝置同步、Safari/iPad 測試、跨帳號負向權限測試；模擬測試不代表正式安全規則已通過。
-- 本機預覽使用各自獨立的模擬資料；學生預覽碼 5824，不與教師預覽同步。真正跨裝置測試須部署到已授權 HTTPS 網域。
+# 血糖協作 v0.9.1-r1｜測試候選版
+本版只供虛構座號的集中驗收，勿使用真實學生資料。原 Glucose-WordCards 不更新。
+既有 Bio-Class-Teacher 更新根目錄（先備份 v0.4）。Firebase 規則見 firebase-rules.json；血糖入口指向獨立 Glucose-WordCards-Collab。其他單元只保留原型，尚非正式整合。
+真實 Firebase 規則、跨裝置同步、iPad、PWA 尚待驗收。
